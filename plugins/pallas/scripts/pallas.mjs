@@ -23,8 +23,8 @@ export function options(args) {
     if (!['--project','--client','--python'].includes(key) || !args.length || args[0].startsWith('--') || result[key.slice(2)]) throw Error('Unknown, repeated or incomplete argument.');
     result[key.slice(2)] = args.shift();
   }
-  if (result.client && !['codex','claude'].includes(result.client)) throw Error('Client must be codex or claude.');
-  if (result.command === 'setup' && (!result.project || !result.client)) throw Error('Setup requires --project /absolute/path and --client codex|claude.');
+  if (result.client && !['codex','claude','antigravity'].includes(result.client)) throw Error('Client must be codex, claude or antigravity.');
+  if (result.command === 'setup' && (!result.project || !result.client)) throw Error('Setup requires --project /absolute/path and --client codex|claude|antigravity.');
   if (result.command !== 'setup' && (result.client || result.python || result.migrate || result.installCommand)) throw Error('Client, Python and setup flags apply only to setup.');
   return result;
 }
@@ -89,7 +89,7 @@ async function prepareRuntime(resources,manifest,explicitPython) {
 function receipt(project) {
   const path=join(project,RECEIPT); regular(path);
   const binding=JSON.parse(readFileSync(path));
-  if (binding.project!==project || !['codex','claude'].includes(binding.client) || !/^[a-f0-9]{64}$/.test(binding.wheelSha256)) throw Error('Project binding is invalid or the project moved. Run setup for this exact project.');
+  if (binding.project!==project || !['codex','claude','antigravity'].includes(binding.client) || !/^[a-f0-9]{64}$/.test(binding.wheelSha256)) throw Error('Project binding is invalid or the project moved. Run setup for this exact project.');
   // Only use our managed runtime path, not an arbitrary executable in a project file.
   const runtime=join(cacheRoot(),'runtimes',binding.wheelSha256);
   regular(join(runtime,'pallas-runtime.json'));
@@ -100,7 +100,7 @@ function receipt(project) {
 export async function main(args=process.argv.slice(2)) {
   const opts=options([...args]);
   if(opts.command==='help') {
-    console.log('Pallas native plugin\nsetup --client codex|claude --project PATH [--python EXECUTABLE] [--migrate] [--install-command]\nserve [--project PATH]\ndoctor --project PATH\nrollback --project PATH\ndeactivate --project PATH\nconnect-meta --project PATH (Claude Code only)\nSetup prepares a runtime and binds this project. --install-command adds a project pallas skill without overwriting user commands. It does not authorize media.'); return;
+    console.log('Pallas native plugin\nsetup --client codex|claude|antigravity --project PATH [--python EXECUTABLE] [--migrate] [--install-command]\nserve [--project PATH]\ndoctor --project PATH\nrollback --project PATH\ndeactivate --project PATH\nconnect-meta --project PATH (Claude Code only)\nSetup prepares a runtime and binds this project. --install-command adds a project pallas skill without overwriting user commands. It does not authorize media.'); return;
   }
   if(Number(process.versions.node.split('.')[0])<22) throw Error('Pallas requires Node.js 22 or newer.');
   supportedPlatform();

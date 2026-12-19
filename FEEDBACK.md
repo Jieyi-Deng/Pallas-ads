@@ -6,7 +6,7 @@ For native plugins, follow [PLUGIN_INSTALL.md](PLUGIN_INSTALL.md) and verify six
 
 ## Check activation
 
-Open the prepared project in Codex or Claude Code, confirm project trust, and start a new task. Ask the agent to verify that eleven Pallas tools and the appropriate command, analysis, dashboard, and workflow Skills are available. Native plugins also include setup. See the [command guide](PALLAS_COMMAND.md) for invocation in each host.
+Open the prepared project in Codex, Claude Code or Antigravity, confirm project trust, and start a new task. Ask the agent to verify that eleven Pallas tools and the appropriate command, analysis, dashboard, and workflow Skills are available. Native plugins also include setup. See the [command guide](PALLAS_COMMAND.md) for invocation in each host.
 
 Choose diagnostics for the project's installation method:
 

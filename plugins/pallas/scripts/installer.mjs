@@ -50,7 +50,7 @@ export function parseArgs(args) {
     if (result[names[option]] !== undefined) throw Error(`Repeated option: ${option}`);
     result[names[option]] = args[++i];
   }
-  if (result.client && !['codex', 'claude'].includes(result.client)) throw Error('--client must be codex or claude.');
+  if (result.client && !['codex', 'claude', 'antigravity'].includes(result.client)) throw Error('--client must be codex, claude or antigravity.');
   if (result.python && result.managedPython) throw Error('Choose --python or --managed-python, not both.');
   if (result.command !== 'install' && (result.python || result.managedPython || result.client)) throw Error('Client/Python options apply only to install.');
   return result;
@@ -159,7 +159,7 @@ function receiptFor(directory) {
   const path = join(directory, RECEIPT);
   if (!existsSync(path) || lstatSync(path).isSymbolicLink()) throw Error('No npm-managed Pallas installation here. Supply --directory for the installed project.');
   const receipt = JSON.parse(readFileSync(path, 'utf8'));
-  if (receipt.project !== directory || receipt.runtime !== directory + '-runtime' || !['codex', 'claude'].includes(receipt.client)) throw Error('Installation receipt does not match this directory.');
+  if (receipt.project !== directory || receipt.runtime !== directory + '-runtime' || !['codex', 'claude', 'antigravity'].includes(receipt.client)) throw Error('Installation receipt does not match this directory.');
   return receipt;
 }
 async function doctor(directory) {
@@ -169,13 +169,13 @@ async function doctor(directory) {
 }
 async function selectInstall(options) {
   if (options.client && options.directory) return options;
-  if (!process.stdin.isTTY) throw Error('Non-interactive install requires --client codex|claude and --directory PATH.');
+  if (!process.stdin.isTTY) throw Error('Non-interactive install requires --client codex|claude|antigravity and --directory PATH.');
   const prompt = createInterface({input: process.stdin, output: process.stdout});
   try {
     if (!options.client) {
-      const answer = (await prompt.question('Agent / 客户端: 1) Codex  2) Claude Code [1]: ')).trim();
-      if (!['', '1', '2', 'codex', 'claude'].includes(answer)) throw Error('Choose 1 (Codex) or 2 (Claude Code).');
-      options.client = ['2', 'claude'].includes(answer) ? 'claude' : 'codex';
+      const answer = (await prompt.question('Agent / 客户端: 1) Codex  2) Claude Code  3) Antigravity [1]: ')).trim();
+      if (!['', '1', '2', '3', 'codex', 'claude', 'antigravity'].includes(answer)) throw Error('Choose 1 (Codex), 2 (Claude Code) or 3 (Antigravity).');
+      options.client = ({'1':'codex', '2':'claude', '3':'antigravity'})[answer] || answer || 'codex';
     }
     if (!options.directory) options.directory = (await prompt.question(`New project / 新项目目录 [~/pallas-${options.client}]: `)).trim() || `~/pallas-${options.client}`;
     return options;
@@ -186,7 +186,7 @@ export async function main(args = process.argv.slice(2)) {
   const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
   if (options.command === 'version') { console.log(pkg.version); return; }
   if (options.command === 'help') {
-    console.log(`Pallas ${pkg.version} — local analysis installer (macOS / Windows 11 x64, Node.js 22+)\n\nCommands: install | doctor | update\n  install [--client codex|claude] [--directory PATH]\n          [--python EXECUTABLE | --managed-python]\n  doctor --directory PATH\n  update --directory PATH\n\nInstall prompts for client and a new project. Existing projects/global settings are not overwritten.\nA missing supported Python is provisioned locally; downloads require internet.\nDefault setup does not authorize media, install certificates or request API keys.\nReload your agent in the generated project and confirm host trust after installation.`);
+    console.log(`Pallas ${pkg.version} — local analysis installer (macOS / Windows 11 x64, Node.js 22+)\n\nCommands: install | doctor | update\n  install [--client codex|claude|antigravity] [--directory PATH]\n          [--python EXECUTABLE | --managed-python]\n  doctor --directory PATH\n  update --directory PATH\n\nInstall prompts for client and a new project. Existing projects/global settings are not overwritten.\nA missing supported Python is provisioned locally; downloads require internet.\nDefault setup does not authorize media, install certificates or request API keys.\nReload your agent in the generated project and confirm host trust after installation.`);
     return;
   }
   supportedPlatform();

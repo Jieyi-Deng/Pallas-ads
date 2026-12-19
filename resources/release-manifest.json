@@ -1,7 +1,7 @@
 {
-  "version": "0.2.0a8",
-  "wheel": "pallas_ads-0.2.0a8-py3-none-any.whl",
-  "sha256": "5ebcc03324bbe3ec864101183e10c0fa6d32558105be88cc6f76381f5a7022e2",
+  "version": "0.2.0a9",
+  "wheel": "pallas_ads-0.2.0a9-py3-none-any.whl",
+  "sha256": "6790a33f03e298d2115210ba96802c9682d7061da49553052853b63a72ab27b3",
   "target": "macOS / Windows 11 x64 + Codex / Claude Code",
   "windows_acceptance": "pending_native_windows_11_and_host_validation",
   "default_mode": "core",

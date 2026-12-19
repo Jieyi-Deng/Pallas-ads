@@ -11,7 +11,19 @@ import tomllib
 from datetime import UTC, datetime
 from pathlib import Path
 
-from pallas_ads.platform_support import is_link, runtime_executable
+# Old macOS projects may still be bound to a runtime from before platform_support.
+# Diagnosis and recovery must work before the user reruns setup with the new wheel.
+try:
+    from pallas_ads.platform_support import is_link, runtime_executable
+except ModuleNotFoundError as exc:
+    if exc.name != "pallas_ads.platform_support" or sys.platform != "darwin":
+        raise
+
+    def is_link(path):
+        return path.is_symlink()
+
+    def runtime_executable(name, prefix=None):
+        return Path(prefix or sys.prefix) / "bin" / name
 
 
 def digest(data):
@@ -166,18 +178,23 @@ def setup(
     project, client, runtime, version, wheel_hash, migrate, node="node", install_command=False
 ):
     from pallas_ads.local_state import WorkspaceRepository
+    from pallas_ads.project_hosts import CONFIG_PATHS, antigravity_server, read_antigravity
 
     updates, moves = {}, []
-    config_name = ".mcp.json" if client == "claude" else ".codex/config.toml"
+    if client not in CONFIG_PATHS:
+        raise ValueError("Unknown plugin client.")
+    config_name = CONFIG_PATHS[client]
     config_path = safe(project, config_name)
     config = {}
-    if config_path.exists():
+    if config_path.exists() and client == "antigravity":
+        config = read_antigravity(project)
+    elif config_path.exists():
         config = (
             json.loads(config_path.read_text(encoding="utf-8"))
             if client == "claude"
             else tomllib.loads(config_path.read_text(encoding="utf-8"))
         )
-    server = config.get("mcpServers" if client == "claude" else "mcp_servers", {}).get("pallas")
+    server = config.get("mcp_servers" if client == "codex" else "mcpServers", {}).get("pallas")
     skill_root = ".claude/skills" if client == "claude" else ".agents/skills"
     for name in [
         "pallas-workflow",
@@ -195,7 +212,7 @@ def setup(
         raise ValueError("This binding belongs to another client/path; keep separate projects.")
     alias_updates, alias = command_alias(project, client, binding, install_command)
     updates.update(alias_updates)
-    managed_server = client == "codex" and server and server == binding.get("mcp")
+    managed_server = client in ("codex", "antigravity") and server and server == binding.get("mcp")
     if binding.get("mcp") and server and not managed_server:
         raise ValueError("Pallas MCP config was customized after setup. Review it manually.")
     if ((server and not managed_server) or moves) and not migrate:
@@ -215,14 +232,29 @@ def setup(
             or receipt.get("runtime") != expected_runtime
             or server.get("command") != str(runtime_executable("pallas", Path(expected_runtime)))
             or server.get("args") != ["mcp", "serve", "--workspace", str(project / ".pallas")]
-            or set(server) - {"command", "args", "type", "tool_timeout_sec"}
+            or (
+                client == "antigravity"
+                and (
+                    set(server) != {"command", "args", "timeoutSeconds"}
+                    or server.get("timeoutSeconds") != 180
+                )
+            )
+            or (
+                client != "antigravity"
+                and set(server) - {"command", "args", "type", "tool_timeout_sec"}
+            )
             or server.get("type", "stdio") != "stdio"
             or server.get("tool_timeout_sec", 180) != 180
         ):
             raise ValueError(
                 "Existing MCP differs from the npm-generated configuration. Nothing changed."
             )
-        if client == "claude":
+        if client == "antigravity":
+            # The npm entrypoint is a fifth Skill. Move it only for an identified install.
+            entry = safe(project, skill_root + "/pallas/SKILL.md")
+            if entry.exists() and "<!-- pallas-command:1 -->" in entry.read_text(encoding="utf-8"):
+                moves.append(skill_root + "/pallas")
+        elif client == "claude":
             del config["mcpServers"]["pallas"]
             updates[config_name] = encode(config)
         else:
@@ -230,6 +262,12 @@ def setup(
                 config_path.read_text(encoding="utf-8")
             ).encode()
     mcp = None
+    if client == "antigravity":
+        # One trusted workspace, independent of the process's working directory.
+        launcher = str(Path(__file__).resolve().with_name("pallas.mjs"))
+        mcp = antigravity_server(node, [launcher, "serve", "--project", str(project)])
+        config.setdefault("mcpServers", {})["pallas"] = mcp
+        updates[config_name] = encode(config)
     if client == "codex":
         # Codex legacy plugin MCP does not expand Claude's package-root variable.
         # Bind one project server explicitly; Skills still load through the native plugin.
@@ -271,12 +309,24 @@ def setup(
             "For Pallas work, use the installed plugin's pallas-workflow Skill.",
             old,
         )
+        if client == "antigravity" and skill_root + "/pallas" in moves:
+            new = new.replace(
+                "For /pallas analysis or dashboard, read `.agents/skills/pallas/SKILL.md`.",
+                "For analysis or dashboard, use the installed plugin's pallas Skill.",
+            )
         if new != old:
             updates[instruction_name] = new.encode()
     gitignore = safe(project, ".gitignore")
     content = gitignore.read_text(encoding="utf-8") if gitignore.exists() else ""
-    if ".pallas/" not in content.splitlines():
-        updates[".gitignore"] = (content.rstrip() + "\n.pallas/\n").lstrip("\n").encode()
+    ignore = [".pallas/"]
+    if client == "antigravity" and ".agents/" not in content.splitlines():
+        ignore.append(".agents/mcp_config.json")
+        if alias:
+            ignore.append(".agents/skills/pallas/")
+    for ignored in ignore:
+        if ignored not in content.splitlines():
+            content = (content.rstrip() + "\n" + ignored + "\n").lstrip("\n")
+    updates[".gitignore"] = content.encode()
     updates[".pallas/plugin-install.json"] = encode(
         {
             "project": str(project),
@@ -338,7 +388,11 @@ def rollback(project):
         (backup / "directories" / row["path"]).rename(target)
     pointer.unlink()
     legacy_restored = False
-    for relative, key in ((".mcp.json", "mcpServers"), (".codex/config.toml", "mcp_servers")):
+    for relative, key in (
+        (".mcp.json", "mcpServers"),
+        (".codex/config.toml", "mcp_servers"),
+        (".agents/mcp_config.json", "mcpServers"),
+    ):
         path = safe(project, relative)
         if path.is_file():
             raw = path.read_text(encoding="utf-8")
@@ -358,7 +412,21 @@ def rollback(project):
 
 def deactivate(project):
     binding = json.loads(safe(project, ".pallas/plugin-install.json").read_text(encoding="utf-8"))
-    if binding["client"] == "codex":
+    if binding["client"] == "antigravity":
+        from pallas_ads.project_hosts import CONFIG_PATHS, read_antigravity
+
+        name = CONFIG_PATHS["antigravity"]
+        if safe(project, name).is_file():
+            config = read_antigravity(project)
+            server = config.get("mcpServers", {}).get("pallas")
+            if server:
+                if server != binding.get("mcp"):
+                    raise ValueError(
+                        "Pallas MCP config was customized; review before deactivation."
+                    )
+                del config["mcpServers"]["pallas"]
+                transaction(project, {name: encode(config)})
+    elif binding["client"] == "codex":
         path = safe(project, ".codex/config.toml")
         raw = path.read_text(encoding="utf-8") if path.exists() else ""
         server = tomllib.loads(raw).get("mcp_servers", {}).get("pallas")
@@ -376,6 +444,8 @@ def connect_meta(project):
     if os.name == "nt":
         raise ValueError("Windows uses Pallas browser OAuth; legacy Meta hooks are not supported.")
     binding = json.loads(safe(project, ".pallas/plugin-install.json").read_text(encoding="utf-8"))
+    if binding["client"] == "antigravity":
+        raise ValueError("Antigravity uses Pallas browser authorization or exported files.")
     if binding["client"] != "claude":
         raise ValueError(
             "Codex Meta needs the supported preregistered setup. "

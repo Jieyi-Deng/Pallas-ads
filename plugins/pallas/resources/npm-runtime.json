@@ -1,9 +1,9 @@
 {
-  "runtimeVersion": "0.2.0a8",
-  "wheel": "pallas_ads-0.2.0a8-py3-none-any.whl",
+  "runtimeVersion": "0.2.0a9",
+  "wheel": "pallas_ads-0.2.0a9-py3-none-any.whl",
   "files": {
-    "pallas_ads-0.2.0a8-py3-none-any.whl": "5ebcc03324bbe3ec864101183e10c0fa6d32558105be88cc6f76381f5a7022e2",
-    "install_macos.py": "f853fe9a97ef69792e34a0ae45a76d2846946c02085ac82acc744f6806c7de67",
-    "release-manifest.json": "5c9c99ea8dcdaac3cb44da12e6a80adc1028106202f1f59f3b53d0c241dce7ff"
+    "pallas_ads-0.2.0a9-py3-none-any.whl": "6790a33f03e298d2115210ba96802c9682d7061da49553052853b63a72ab27b3",
+    "install_macos.py": "0eec78e85811b45b7e07753726b71543502f5f847105830f4d4016932b91541a",
+    "release-manifest.json": "0b09d8ac2ce396da944a73703740156186ca400709134d7f13a0044de6268757"
   }
 }

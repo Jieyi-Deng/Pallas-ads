@@ -23,13 +23,18 @@ test('every plugin file is covered by the immutable distribution inventory',()=>
     assert.ok(!/(^|\/)(\.env|\.pallas|__pycache__|google-desktop\.json)(\/|$)|\.(pem|key)$/.test(name),name);
   }
 });
-test('both native catalogs resolve one self-contained plugin and the same Skills',()=>{
+test('three host manifests share one self-contained plugin and the same Skills',()=>{
   for(const path of ['.agents/plugins/marketplace.json','.claude-plugin/marketplace.json']) {
     const m=json(join(root,path));assert.equal(m.name,'pallas-ads');assert.equal(m.plugins.length,1);
     assert.equal(m.plugins[0].name,'pallas');
     assert.equal(typeof m.plugins[0].source==='string'?m.plugins[0].source:m.plugins[0].source.path,'./plugins/pallas');
   }
   const codex=json(join(plugin,'.codex-plugin/plugin.json')),claude=json(join(plugin,'.claude-plugin/plugin.json'));
+  const agy=json(join(plugin,'.antigravity-plugin/plugin.json'));
+  assert.equal(agy.name,'pallas');assert.equal(agy.version,codex.version);
+  assert.equal(agy.logo,'assets/pallas-logo.png');
+  assert.ok(!walk(plugin).includes('.mcp.json'),'Antigravity warns about this reserved filename');
+  assert.ok(!walk(plugin).includes('mcp_config.json'),'Antigravity MCP must be project-local');
   assert.equal(codex.name,'pallas');assert.equal(claude.version,codex.version);
   assert.deepEqual(json(join(plugin,codex.mcpServers)).mcpServers,{});
   assert.equal(json(join(plugin,claude.mcpServers)).mcpServers.pallas.args[0],'${CLAUDE_PLUGIN_ROOT}/scripts/pallas.mjs');

@@ -8,7 +8,7 @@
 
 **English** | [简体中文](README.zh-CN.md) · [Website](https://pallas-ads.com/) · [npm](https://www.npmjs.com/package/pallas-ads)
 
-Pallas brings advertising data analysis to Codex and Claude Code. Read advertising data through a supported connection, or provide a Meta, Google Ads, or TikTok Ads export, and ask questions in natural language. Pallas checks the data, calculates performance metrics, and produces reports with evidence you can trace back to the source.
+Pallas brings advertising data analysis to Codex, Claude Code and Antigravity. Read advertising data through a supported connection, or provide a Meta, Google Ads, or TikTok Ads export, and ask questions in natural language. Pallas checks the data, calculates performance metrics, and produces reports with evidence you can trace back to the source.
 
 Visit **[pallas-ads.com](https://pallas-ads.com/)** to explore the product and its approach to advertising analysis.
 
@@ -23,7 +23,7 @@ Reports follow the language of your request: Chinese requests produce Chinese re
 
 ## 1. Install
 
-You need **macOS or Windows 11 x64, Node.js 22 or later, and Codex or Claude Code** with plugin support. Windows is an Alpha preview: Windows Server CI passed, while Windows 11 desktop, actual host sessions, and real OAuth acceptance remain pending. Windows 10, ARM64, and WSL/Linux installation are outside this release.
+You need **macOS or Windows 11 x64, Node.js 22 or later, and Codex, Claude Code or Antigravity** with plugin support. Windows is an Alpha preview: Windows Server CI passed, while Windows 11 desktop, actual host sessions, and real OAuth acceptance remain pending. Windows 10, ARM64, and WSL/Linux installation are outside this release.
 
 Ask your agent:
 
@@ -43,6 +43,16 @@ codex plugin add pallas@pallas-ads
 ```text
 /plugin marketplace add Jieyi-Deng/Pallas-ads
 /plugin install pallas@pallas-ads
+```
+
+**Antigravity**
+
+Use [Antigravity CLI](https://antigravity.google/docs/plugins/) with a local checkout. If you already have the repository, run the last two commands from its parent directory. Then ask the setup Skill to prepare a separate advertising project for Antigravity, review the workspace configuration and start a new conversation.
+
+```sh
+git clone --depth 1 https://github.com/Jieyi-Deng/Pallas-ads.git
+agy plugin validate --strict ./Pallas-ads/plugins/pallas
+agy plugin install ./Pallas-ads/plugins/pallas
 ```
 
 See the [plugin guide](PLUGIN_INSTALL.md) for installation and migration. The [npm installer](NPM_INSTALLER.md), `npx pallas-ads install`, remains available for projects using the project-based installation.
@@ -107,7 +117,7 @@ Update through your agent's plugin manager, then rerun the setup Skill for each 
 
 For projects still using the npm installation, use the [npm update command](NPM_INSTALLER.md). See [release.json](release.json) for this checkout's component versions and the [npm package](https://www.npmjs.com/package/pallas-ads) for registry availability. Channels may update at different times. See [Releases](https://github.com/Jieyi-Deng/Pallas-ads/releases) for change history.
 
-This Windows Alpha distribution includes native plugin **0.2.6** and runtime **0.2.0a8**; its npm installer is **0.2.0-alpha.8**. It retains macOS compatibility and report-language support, adds Windows installation/runtime boundaries, and fixes dashboard header layout. Check the [release record](https://github.com/Jieyi-Deng/Pallas-ads/releases/tag/release-20261012-01) and [npm version](https://www.npmjs.com/package/pallas-ads/v/0.2.0-alpha.8) for channel availability; GitHub and npm publish separately. Windows 11 real-machine acceptance remains pending.
+This release adds Antigravity for both native and project installs. See the [workspace instructions](PLUGIN_INSTALL.md#antigravity) for a first report. Windows 11 device testing is still pending.
 
 ## Your data
 

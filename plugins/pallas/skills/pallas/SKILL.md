@@ -122,9 +122,15 @@ Artifact verification proves file/template integrity, not live account accuracy.
 
 ## Host invocation
 
-The native plugin bundles this skill in both hosts. Claude's plugin invocation is normally
+The native plugin bundles this skill in Codex, Claude Code and Antigravity. Claude's plugin invocation is normally
 `/pallas:pallas analysis` or `/pallas:pallas dashboard`. An explicitly installed project alias
 exposes `/pallas analysis` and `/pallas dashboard`; setup must not overwrite a user-owned alias.
 Project-local installs include this skill directly. In Codex, select this installed skill or
 use `$pallas analysis` / `$pallas dashboard` where supported. Slash-menu names depend on the
-host version; do not claim a Claude `commands/` file registers a Codex slash command.
+host version. Do not claim a Claude `commands/` file registers a Codex slash command.
+
+In Antigravity, accept requests such as “Use Pallas to preview this advertising export.”
+Use this project's `pallas` MCP tools only after the workspace is trusted and the tools
+are available. For missing tools, inspect the project setup and reopen a conversation
+there. Native plugin users can invoke the installed pallas-setup Skill. For an npm project,
+use its installer doctor. Never configure a second global server or a legacy host Meta login.
