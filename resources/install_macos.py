@@ -36,6 +36,8 @@ def install(args):
         raise ValueError("Windows uses Pallas browser OAuth; legacy Meta setup is not supported.")
     if args.meta_client_id and args.client != "codex":
         raise ValueError("Pre-registered Meta setup requires Codex.")
+    if args.enable_meta and args.client == "antigravity":
+        raise ValueError("Antigravity supports core setup, not legacy Meta host registration.")
     if args.enable_meta and args.client == "codex" and not args.meta_client_id:
         raise ValueError("Codex live Meta requires an explicitly provided registered App ID.")
     if args.trust_local_certificate and not args.meta_client_id:
@@ -111,7 +113,7 @@ def install(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--directory", type=Path, required=True)
-    parser.add_argument("--client", choices=["codex", "claude"], default="codex")
+    parser.add_argument("--client", choices=["codex", "claude", "antigravity"], default="codex")
     parser.add_argument("--meta-client-id")
     parser.add_argument(
         "--enable-meta",

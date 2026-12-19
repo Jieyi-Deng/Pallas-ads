@@ -63,7 +63,7 @@ release = json.loads((root / "release.json").read_text(encoding="utf-8"))
 assert release["schema_version"] == 1
 assert release["components"]["runtime"] == status["package_version"]
 assert release["components"]["npm"] == package["version"]
-for host in (".codex-plugin", ".claude-plugin"):
+for host in (".codex-plugin", ".claude-plugin", ".antigravity-plugin"):
     metadata = json.loads((plugin / host / "plugin.json").read_text(encoding="utf-8"))
     assert release["components"]["plugin"] == metadata["version"]
 for name, expected in release["files"].items():

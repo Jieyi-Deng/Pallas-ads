@@ -1,0 +1,26 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "pallas",
+  "displayName": "Pallas Plugin",
+  "version": "0.2.7",
+  "description": "Analyze advertising exports and connected accounts with your agent. Review the evidence in local HTML reports.",
+  "logo": "assets/pallas-logo.png",
+  "suggestedPrompts": [
+    "Set up Pallas in this Antigravity workspace without connecting any accounts.",
+    "Preview the columns and dates in my advertising export before importing it.",
+    "Use Pallas to explain which campaigns changed my cost per click."
+  ],
+  "author": {
+    "name": "Pallas",
+    "url": "https://pallas-ads.com/"
+  },
+  "homepage": "https://pallas-ads.com/plugin/",
+  "license": "Apache-2.0",
+  "keywords": [
+    "advertising",
+    "analytics",
+    "meta",
+    "google-ads",
+    "tiktok"
+  ]
+}

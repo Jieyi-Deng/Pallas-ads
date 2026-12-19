@@ -30,7 +30,7 @@ def check(python: Path, plugin: Path, output: Path):
         "version"
     ]
     summaries = {}
-    for client in ("codex", "claude"):
+    for client in ("codex", "claude", "antigravity"):
         project = output / client
         project.mkdir()
         subprocess.run(
@@ -52,7 +52,7 @@ def check(python: Path, plugin: Path, output: Path):
             check=True,
             encoding="utf-8",
         )
-        skill_root = ".agents/skills" if client == "codex" else ".claude/skills"
+        skill_root = ".agents/skills" if client != "claude" else ".claude/skills"
         alias = (project / skill_root / "pallas/SKILL.md").read_text(encoding="utf-8")
         assert json.dumps(str(plugin / "skills/pallas/SKILL.md")) in alias
 

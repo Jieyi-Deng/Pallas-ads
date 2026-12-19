@@ -25,6 +25,10 @@ where the host supports that syntax. Codex packages portable Skills rather than 
 command registration, as described in [OpenAI's migration guide](https://developers.openai.com/plugins/guides/submit-claude-plugin).
 The exact slash-menu presentation needs host-version acceptance.
 
+In Antigravity, start a conversation in the prepared workspace. Try “Use Pallas to check
+this project's status” or “Preview my CSV with Pallas before importing it.” If the tools
+are missing, follow the [workspace setup guide](PLUGIN_INSTALL.md#antigravity).
+
 The entrypoint reads only the relevant companion Skill. Explicit subcommands determine the
 route; natural language supplies the question and scope. It never guesses between accounts
 or dashboards. Help and status operations do not authorize media, initialize a workspace, fetch account data,

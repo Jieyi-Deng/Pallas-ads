@@ -19,7 +19,7 @@ The old Pallas grant is retained until its replacement succeeds.
 
 ## Choose a connection route
 
-| Platform, both Codex and Claude Code | Publisher-configured release | After consent |
+| Platform in Codex, Claude Code or Antigravity | Publisher-configured release | After consent |
 |---|---|---|
 | Google Ads | Bundled Google Desktop application, browser consent and local callback | Discover accounts, select one, then choose a reporting period. Cloud project access and your account permissions still apply. |
 | Meta Ads | Pallas's public application, browser consent and Pallas HTTPS callback returning to the local app | Pallas-owned authorization is implemented; its Meta data adapter remains pending. Login alone does not enable account discovery or reports. |
@@ -37,7 +37,14 @@ browser forwards them to a temporary local receiver. The page has no analytics o
 Token exchange happens locally with PKCE; Pallas tokens use the operating system credential store.
 See the [privacy policy](https://pallas-ads.com/privacy) for data flow and hosting information.
 
-## Enable Meta in Claude Code
+## Antigravity workspaces
+
+Use the available Pallas browser connection or import a CSV/XLSX advertising export.
+Antigravity setup does not register a host-managed Meta server. Never install Claude
+hooks or copy credentials between agents. For Meta account performance, use a
+supported export until the Pallas-owned reporting adapter is available.
+
+## Existing host-managed Meta connections
 
 This section applies only to an existing **host-managed** `meta_official` connection. Its login
 belongs to Claude Code and is independent of Pallas-owned authorization. The setup Skill can

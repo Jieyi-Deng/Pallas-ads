@@ -8,7 +8,7 @@
 
 [English](README.md) | **简体中文** · [产品官网](https://pallas-ads.com/) · [npm](https://www.npmjs.com/package/pallas-ads)
 
-Pallas 将广告数据分析带入 Codex 和 Claude Code。通过受支持的连接读取广告数据，或提供 Meta、Google Ads、TikTok Ads 的广告导出文件，并使用自然语言提出分析需求。Pallas 检查数据、计算效果指标，并生成可追溯到来源的分析报告。
+Pallas 将广告数据分析带入 Codex、Claude Code 和 Antigravity。通过受支持的连接读取广告数据，或提供 Meta、Google Ads、TikTok Ads 的广告导出文件，并使用自然语言提出分析需求。Pallas 检查数据、计算效果指标，并生成可追溯到来源的分析报告。
 
 访问 **[pallas-ads.com](https://pallas-ads.com/)**，了解产品与广告分析方法。
 
@@ -23,7 +23,7 @@ Pallas 将广告数据分析带入 Codex 和 Claude Code。通过受支持的连
 
 ## 1. 安装
 
-你需要 **macOS 或 Windows 11 x64、Node.js 22 或更高版本，以及支持插件的 Codex 或 Claude Code**。Windows 为 Alpha 预览适配：Windows Server CI 已通过，Windows 11 桌面实机、真实宿主会话和真实 OAuth 仍待验收。Windows 10、ARM64 与 WSL/Linux 安装不在本版本范围内。
+你需要 **macOS 或 Windows 11 x64、Node.js 22 或更高版本，以及支持插件的 Codex、Claude Code 或 Antigravity**。Windows 为 Alpha 预览适配：Windows Server CI 已通过，Windows 11 桌面实机、真实宿主会话和真实 OAuth 仍待验收。Windows 10、ARM64 与 WSL/Linux 安装不在本版本范围内。
 
 直接告诉 Agent：
 
@@ -43,6 +43,16 @@ codex plugin add pallas@pallas-ads
 ```text
 /plugin marketplace add Jieyi-Deng/Pallas-ads
 /plugin install pallas@pallas-ads
+```
+
+**Antigravity**
+
+在本机使用 [Antigravity CLI](https://antigravity.google/docs/plugins/) 安装。已有发行仓库时，直接在其上级目录运行后两行。安装后请在单独的广告项目中运行安装助手，选择 `antigravity`，核实工作区配置，再开始新会话。
+
+```sh
+git clone --depth 1 https://github.com/Jieyi-Deng/Pallas-ads.git
+agy plugin validate --strict ./Pallas-ads/plugins/pallas
+agy plugin install ./Pallas-ads/plugins/pallas
 ```
 
 安装与旧项目迁移见[插件指南](PLUGIN_INSTALL.md)。使用项目安装方式的用户仍可通过 [npm 安装器](NPM_INSTALLER.md)运行 `npx pallas-ads install`。
@@ -107,7 +117,7 @@ Pallas 会在保存导入前先预览数据的解释方式。你确认数据含�
 
 仍使用 npm 安装方式的项目，请使用 [npm 更新命令](NPM_INSTALLER.md)。当前检出代码的组件版本见 [release.json](release.json)，registry 可用版本见 [npm 包页面](https://www.npmjs.com/package/pallas-ads)；两个渠道可能在不同时间更新。历史版本见 [Releases](https://github.com/Jieyi-Deng/Pallas-ads/releases)。
 
-本次 Windows Alpha 分发包含原生插件 **0.2.6**、runtime **0.2.0a8**，对应 npm 安装器 **0.2.0-alpha.8**。它保留 macOS 与报告语言功能，新增 Windows 安装/运行边界适配，并包含看板表头修复。GitHub 与 npm 分步发布，实际渠道状态见[发行记录](https://github.com/Jieyi-Deng/Pallas-ads/releases/tag/release-20261012-01)和[npm 固定版本](https://www.npmjs.com/package/pallas-ads/v/0.2.0-alpha.8)。Windows 11 实机验收仍待完成。
+本次新增 Antigravity 原生插件和项目安装。请使用[安装说明](PLUGIN_INSTALL.md#antigravity)核对项目工具和报告。Windows 11 实机验收仍待完成。
 
 ## 数据处理
 

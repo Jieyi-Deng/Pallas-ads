@@ -2,20 +2,20 @@
 
 ## Current distribution
 
-The current published distribution is [release-20261012-01](https://github.com/Jieyi-Deng/Pallas-ads/releases/tag/release-20261012-01):
+The [release manifest](release.json) identifies the artifacts in this checkout. Check [GitHub releases](https://github.com/Jieyi-Deng/Pallas-ads/releases) and [npm](https://www.npmjs.com/package/pallas-ads) separately for channel availability.
 
 | Component | Version |
 | --- | --- |
-| Native plugin | 0.2.6 |
-| Python runtime | 0.2.0a8 |
-| npm installer | 0.2.0-alpha.8 |
+| Native plugin | 0.2.7 |
+| Python runtime | 0.2.0a9 |
+| npm installer | 0.2.0-alpha.9 |
 | Analysis renderer | 2.5.0 |
 | Dashboard renderer | 2.2.2 |
 | Competitor renderer | 2.1.0 |
 
-On October 18, 2026 (PDT), npm version `0.2.0-alpha.8` was verified as published and tagged `latest`. This is a dated observation: consult [npm](https://www.npmjs.com/package/pallas-ads) for current registry availability and [release.json](release.json) for this checkout's component versions. Channels can update at different times.
+Antigravity gains [native plugin setup](PLUGIN_INSTALL.md#antigravity) and [npm workspace installation](NPM_INSTALLER.md#install). Setup keeps MCP configuration local to the selected project. Existing macOS projects can run diagnostics and recover their previous configuration while upgrading from older plugin runtimes.
 
-This release adds Windows 11 x64 installation and runtime support as an Alpha preview, retains macOS compatibility and report-language support, and fixes the dashboard header layout. Windows 11 real-machine acceptance remains pending. Update through the [plugin manager](PLUGIN_INSTALL.md#update) or [npm installer](NPM_INSTALLER.md#update), rerun project setup where applicable, and start a new agent task.
+We verified the official CLI's plugin validation and installation in a clean macOS profile. We used the generated workspace server to review synthetic exports, create local reports and check tool discovery. These checks did not include signed-in model sessions, live media accounts or Windows 11 machines.
 
 This is an engineering Alpha. Pallas-owned Meta login does not yet enable account discovery or reporting. Google production-data validation and complete Meta reconciliation remain outstanding. Installed synthetic tests and maintainer distribution checks do not establish independent external-user or live-account acceptance. See [authorization limits](AUTHORIZATION.md) and each release's validation record.
 
